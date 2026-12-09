@@ -7,6 +7,8 @@ from ..db import get_db
 from ..models import Order, OrderItem, User, Product
 from .auth import limiter
 from ..services import razorpay_client
+from ..services import email as email_service
+from ..brand import BRAND
 from ..security import current_user
 from ..services.pricing import compute
 
@@ -56,6 +58,8 @@ def place(request: Request, body: OrderIn, user: User = Depends(current_user), d
         p.popularity += qty
         o.items.append(OrderItem(product_id=p.id, name=p.name, unit_price=up, quantity=qty))
     db.add(o); db.commit(); db.refresh(o)
+    email_service.send(user.email, f"Your {BRAND['name']} order #{o.id}",
+        f"<p>Thank you for your order #{o.id}.</p><p>Total: &#8377;{float(o.total):.2f}<br>Payment method: {o.payment_method.upper()} (status: {o.payment_status})</p><p>We will update you as it progresses.</p>")
     # payment_status stays "pending": nothing here confirms a payment. UPI/COD/WhatsApp are
     # settled manually by admin until a gateway (Razorpay) with server-side verification is added.
     return order_out(o)

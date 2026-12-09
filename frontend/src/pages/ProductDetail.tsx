@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { pushRecent } from "../lib/recent";
+import { jsonLd } from "../lib/seo";
 import { useParams } from "react-router-dom";
 import { brand } from "../config/brand";
 import { useCart } from "../context/store";
@@ -9,7 +10,7 @@ import { WishlistButton, ReviewForm } from "../components/Extras";
 export default function ProductDetail() {
   const { slug } = useParams(); const { data: p, loading, error } = useFetch<any>(`/api/products/${slug}`);
   const { add } = useCart(); const [qty, setQty] = useState(1); const [img, setImg] = useState(0); const [added, setAdded] = useState(false);
-  useEffect(() => { if (p) { document.title = `${p.name} | ${brand.name}`; const m = document.querySelector('meta[name="description"]'); if (m) m.setAttribute("content", (p.description || p.name).slice(0, 150)); pushRecent(p); } }, [p]);
+  useEffect(() => { if (p) { document.title = `${p.name} | ${brand.name}`; const m = document.querySelector('meta[name="description"]'); if (m) m.setAttribute("content", (p.description || p.name).slice(0, 150)); pushRecent(p); jsonLd(p); } }, [p]);
   const rev = useFetch<any[]>(p ? `/api/products/${p.id}/reviews` : "/api/categories");
   if (loading) return <p>Loading…</p>; if (error || !p) return <p className="text-red-600">{error || "Not found"}</p>;
   const price = p.discount_price ?? p.price;

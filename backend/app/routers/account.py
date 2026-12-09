@@ -5,6 +5,9 @@ from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from ..db import get_db
+from ..config import settings
+from ..brand import BRAND
+from ..services import email as email_service
 from ..models import Address, Wishlist, Review, Product, User, Order, OrderItem
 from ..security import current_user, hash_password
 from .auth import limiter
@@ -93,7 +96,11 @@ def forgot(request: Request, body: ForgotIn, db: Session = Depends(get_db)):
         db.commit()
         # NO email service is connected yet. Until one is added, the token is only written to
         # the server log so you can test the flow. Never expose it in the API response.
-        log.warning("PASSWORD RESET TOKEN for %s: %s", u.email, t)
+        link = f"{settings.frontend_url}/reset?token={t}"
+        sent = email_service.send(u.email, f"Reset your {BRAND['name']} password",
+            f'<p>Click to reset your password (valid for 30 minutes):</p><p><a href="{link}">{link}</a></p><p>If you did not ask for this, ignore this email.</p>')
+        if not sent:
+            log.warning("PASSWORD RESET TOKEN for %s: %s", u.email, t)  # fallback only when email is not configured
     return {"message": "If that email exists, a reset link has been sent."}
 
 @router.post("/auth/reset")

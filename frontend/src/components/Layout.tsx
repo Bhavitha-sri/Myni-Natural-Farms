@@ -8,7 +8,7 @@ export default function Layout({ children }: { children: ReactNode }) {
   const { user, logout } = useAuth(); const { count } = useCart();
   const [q, setQ] = useState(""); const nav = useNavigate(); const loc = useLocation();
   useEffect(() => { const T: any = { "/products": "Shop", "/cart": "Your cart", "/checkout": "Checkout", "/login": "Login", "/account": "My account", "/admin": "Admin", "/forgot": "Forgot password", "/reset": "Reset password" };
-    document.title = T[loc.pathname] ? `${T[loc.pathname]} | ${brand.name}` : `${brand.name} | ${brand.tagline}`; }, [loc.pathname]);
+    if (T[loc.pathname]) document.title = `${T[loc.pathname]} | ${brand.name}`; else if (loc.pathname === "/") document.title = `${brand.name} | ${brand.tagline}`; }, [loc.pathname]);
   return (
     <div className="flex min-h-screen flex-col">
       <div className="bg-forest py-1.5 text-center text-sm text-cream">{brand.tagline}</div>
@@ -29,6 +29,7 @@ export default function Layout({ children }: { children: ReactNode }) {
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">{children}</main>
       <footer className="mt-10 bg-forest py-8 text-center text-sm text-cream">
         <p className="font-display text-lg">{brand.name}</p><p>{brand.tagline}</p>
+        <p className="mt-3 space-x-4 text-xs underline"><Link to="/policy/privacy">Privacy</Link><Link to="/policy/terms">Terms</Link><Link to="/policy/shipping">Shipping</Link><Link to="/policy/refunds">Refunds</Link></p>
         {brand.fssai && <p className="mt-2">FSSAI Lic. No. {brand.fssai}</p>}
       </footer>
       {brand.whatsapp && <a href={`https://wa.me/${brand.whatsapp}`} target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp" className="fixed bottom-5 right-5 z-20 rounded-full bg-green-600 px-4 py-3 font-medium text-white shadow-lg">WhatsApp</a>}

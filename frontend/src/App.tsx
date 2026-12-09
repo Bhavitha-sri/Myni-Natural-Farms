@@ -8,6 +8,7 @@ import Login from "./pages/Login";
 import Checkout from "./pages/Checkout";
 import Account from "./pages/Account";
 import Admin from "./pages/Admin";
+import Policy from "./pages/Policy";
 import Category from "./pages/Category";
 import { Forgot, Reset } from "./pages/Recover";
 export default function App() {
@@ -23,6 +24,7 @@ export default function App() {
       <Route path="/forgot" element={<Forgot />} />
       <Route path="/reset" element={<Reset />} />
       <Route path="/category/:slug" element={<Category />} />
+      <Route path="/policy/:slug" element={<Policy />} />
       <Route path="/login" element={<Login />} />
       <Route path="*" element={<p className="p-10 text-center">Page not found.</p>} />
     </Routes></Layout>
